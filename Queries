@@ -1,0 +1,90 @@
+
+Assignment 3: SQL
+Sivahari Mohanraj
+
+
+
+-- Q1
+
+CREATE TABLE music_videos (
+    TrackId INTEGER PRIMARY KEY,
+    VideoDirector NVARCHAR(120) NOT NULL,
+    FOREIGN KEY (TrackId) REFERENCES tracks(TrackId)
+);
+
+-- Q2
+INSERT INTO music_videos (TrackId, VideoDirector) VALUES
+(1, 'Tom Brady'),
+(2, 'Michel Jordan'),
+(3, 'Lebron James'),
+(4, 'Kobe Bryant'),
+(5, 'Mark Rober'),
+(6, 'Steph Curry'),
+(7, 'Anthony Edwards'),
+(8, 'Deebo Samuel'),
+(9, 'Jayden Daniels'),
+(10, 'Jaxson Dart');
+
+-- Q3
+INSERT INTO music_videos (TrackId, VideoDirector)
+SELECT TrackId, 'Dave Meyers'
+FROM tracks
+WHERE Name = 'Voodoo';
+
+-- Q4
+SELECT  TrackId
+FROM tracks
+WHERE Name LIKE '%á%'
+OR Name LIKE '%é%'
+   OR Name LIKE '%í%'
+   OR Name LIKE '%ó%'
+   OR Name LIKE '%ú%'
+   OR Name LIKE '%Á%'
+   OR Name LIKE '%É%'
+   OR Name LIKE '%Í%'
+   OR Name LIKE '%Ó%'
+   OR Name LIKE '%Ú%';
+
+-- Q5
+SELECT t.Name AS TrackName, mv.VideoDirector
+FROM tracks t
+INNER JOIN music_videos mv
+ON t.TrackId = mv.TrackId
+LIMIT 10;
+
+-- Q6
+SELECT 
+    t.Name AS TrackName,
+    al.Title AS AlbumTitle,
+    ar.Name AS ArtistName,
+    mv.VideoDirector
+FROM music_videos mv
+JOIN tracks t ON mv.TrackId = t.TrackId
+JOIN albums al ON t.AlbumId = al.AlbumId
+JOIN artists ar ON al.ArtistId = ar.ArtistId;
+
+
+-- Q7
+SELECT DISTINCT c.CustomerId, c.FirstName, c.LastName
+FROM Customers c
+JOIN invoices i ON c.CustomerId = i.CustomerId
+JOIN invoice_items il ON i.InvoiceId = il.InvoiceId
+JOIN tracks t ON il.TrackId = t.TrackId
+WHERE t.Milliseconds > (SELECT AVG(Milliseconds) FROM tracks)
+  AND t.Milliseconds <= 900000
+ORDER BY c.LastName, c.FirstName;
+
+
+-- Q8
+SELECT t.TrackId, t.Name, g.Name AS GenreName
+FROM tracks t
+JOIN genres g ON t.GenreId = g.GenreId
+WHERE t.GenreId NOT IN (
+    SELECT g.GenreId
+    FROM tracks t
+    JOIN genres g ON t.GenreId = g.GenreId
+    GROUP BY g.GenreId
+    ORDER BY SUM(t.Milliseconds) DESC
+    LIMIT 5
+)
+ORDER BY t.Name;
